@@ -28,6 +28,10 @@ header .sub { color: #6b6660; font-size: 14px; margin: 0 0 2px; }
 .bar > div { height:100%; width:0; background:linear-gradient(90deg,#4f46e5,#7c6cf6); transition:width .3s ease; }
 .reset { margin-top:14px; background:none; border:1px solid #ddd6cd; color:#6b6660; font-size:12px; padding:5px 12px; border-radius:8px; cursor:pointer; }
 .reset:hover { background:#f3efe9; }
+.sync { display:inline-block; margin-left:12px; font-size:12px; color:#8a847c; }
+.sync.ok { color:#0d9488; }
+.sync.warn { color:#b45309; }
+.sync::before { content:"\25CF"; margin-right:5px; font-size:9px; vertical-align:middle; }
 
 /* phase strip */
 .phases { display:flex; gap:8px; margin:14px 0 4px; flex-wrap:wrap; }
@@ -87,6 +91,7 @@ footer { text-align:center; color:#a39d95; font-size:12px; margin-top:28px; }
     </div>
     <div class="bar"><div id="barfill"></div></div>
     <button class="reset" id="resetBtn">Reset all checkboxes</button>
+    <span class="sync" id="syncStatus">Connecting&hellip;</span>
   </div>
 
   <div class="phases">
@@ -120,7 +125,7 @@ footer { text-align:center; color:#a39d95; font-size:12px; margin-top:28px; }
     <p><b>Reps &amp; interviews:</b> <a href="https://www.youtube.com/playlist?list=PLrtCHHeadkHrIkSw0waA_S8p2G_lYxU_j" target="_blank" rel="noopener">Exponent mock interviews</a> &middot; <a href="https://www.pmdiego.com/" target="_blank" rel="noopener">Diego Granados &mdash; frameworks</a></p>
   </div>
 
-  <footer>Your progress saves automatically in this browser. Tied to your Google Calendar blocks (Jun 19&ndash;24).</footer>
+  <footer>Progress syncs across all your devices via Supabase. Tied to your Google Calendar blocks (Jun 19&ndash;24).</footer>
 </div>
 
 <script>
@@ -205,9 +210,14 @@ const DAYS = [
 ];
 
 const STORE = "aipm_sprint_v1";
+const SUPABASE_URL = "https://ymzycrhupsjtkqcjpkmr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_WImODuPwb9XvFOeKaiDdbw_adZLh90a";
+const REST = SUPABASE_URL + "/rest/v1/tracker_state";
+const HEADERS = { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" };
 function load(){ try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e){ return {}; } }
-function save(s){ localStorage.setItem(STORE, JSON.stringify(s)); }
+function save(s){ try { localStorage.setItem(STORE, JSON.stringify(s)); } catch(e){} }
 let state = load();
+const recentWrites = {};
 
 const daysEl = document.getElementById("days");
 DAYS.forEach(day => {
@@ -241,6 +251,49 @@ function refresh(){
   document.getElementById("barfill").style.width = pct + "%";
 }
 
+const statusEl = document.getElementById("syncStatus");
+function setStatus(txt, cls){ if(statusEl){ statusEl.textContent = txt; statusEl.className = "sync " + (cls || ""); } }
+
+function applyState(){
+  allBoxes.forEach(b => { b.checked = !!state[b.getAttribute("data-key")]; });
+  refresh();
+}
+
+async function pullRemote(){
+  try {
+    const res = await fetch(REST + "?select=key,checked", { headers: HEADERS, cache: "no-store" });
+    if (!res.ok) throw new Error("http " + res.status);
+    const rows = await res.json();
+    const now = Date.now();
+    rows.forEach(r => {
+      if (recentWrites[r.key] && now - recentWrites[r.key] < 6000) return; // don't clobber a fresh local change
+      state[r.key] = r.checked;
+    });
+    save(state);
+    applyState();
+    setStatus("Synced across devices", "ok");
+  } catch(e){
+    setStatus("Offline — saved on this device", "warn");
+  }
+}
+
+async function pushKey(key, checked){
+  recentWrites[key] = Date.now();
+  setStatus("Saving…", "");
+  try {
+    const res = await fetch(REST, {
+      method: "POST",
+      headers: Object.assign({}, HEADERS, { "Prefer": "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify({ key: key, checked: checked, updated_at: new Date().toISOString() })
+    });
+    if (!res.ok) throw new Error("http " + res.status);
+    setStatus("Synced across devices", "ok");
+  } catch(e){
+    setStatus("Offline — saved on this device", "warn");
+  }
+}
+
+// initial paint from local cache, attach listeners
 allBoxes.forEach(b => {
   const k = b.getAttribute("data-key");
   if (state[k]) b.checked = true;
@@ -248,16 +301,35 @@ allBoxes.forEach(b => {
     state[k] = b.checked;
     save(state);
     refresh();
+    pushKey(k, b.checked);
   });
 });
 refresh();
 
-document.getElementById("resetBtn").addEventListener("click", () => {
-  if (!confirm("Clear all progress?")) return;
+// pull authoritative state from the cloud, then keep polling
+pullRemote();
+setInterval(pullRemote, 15000);
+
+document.getElementById("resetBtn").addEventListener("click", async () => {
+  if (!confirm("Clear all progress on every device?")) return;
   state = {};
   save(state);
   allBoxes.forEach(b => b.checked = false);
   refresh();
+  const keys = allBoxes.map(b => b.getAttribute("data-key"));
+  keys.forEach(k => recentWrites[k] = Date.now());
+  setStatus("Saving…", "");
+  try {
+    const res = await fetch(REST, {
+      method: "POST",
+      headers: Object.assign({}, HEADERS, { "Prefer": "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify(keys.map(k => ({ key: k, checked: false, updated_at: new Date().toISOString() })))
+    });
+    if (!res.ok) throw new Error("http " + res.status);
+    setStatus("Synced across devices", "ok");
+  } catch(e){
+    setStatus("Offline — saved on this device", "warn");
+  }
 });
 </script>
 </body>
