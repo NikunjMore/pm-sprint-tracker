@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-PM Foundation Sprint Tracker</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: #faf9f7;
+  color: #1c1b1a;
+  line-height: 1.5;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 80px; }
+header h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.02em; }
+header .sub { color: #6b6660; font-size: 14px; margin: 0 0 2px; }
+.pill { display:inline-block; background:#eef0ff; color:#4f46e5; font-size:12px; font-weight:600; padding:3px 10px; border-radius:999px; margin-top:8px; }
+
+/* progress */
+.progress-card { background:#fff; border:1px solid #eee7df; border-radius:14px; padding:18px 20px; margin:18px 0 8px; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+.progress-top { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; }
+.progress-top .count { font-size:22px; font-weight:700; }
+.progress-top .label { font-size:13px; color:#6b6660; }
+.bar { height:12px; background:#efece7; border-radius:999px; overflow:hidden; margin-top:12px; }
+.bar > div { height:100%; width:0; background:linear-gradient(90deg,#4f46e5,#7c6cf6); transition:width .3s ease; }
+.reset { margin-top:14px; background:none; border:1px solid #ddd6cd; color:#6b6660; font-size:12px; padding:5px 12px; border-radius:8px; cursor:pointer; }
+.reset:hover { background:#f3efe9; }
+
+/* phase strip */
+.phases { display:flex; gap:8px; margin:14px 0 4px; flex-wrap:wrap; }
+.phase { flex:1; min-width:200px; background:#fff; border:1px solid #eee7df; border-radius:12px; padding:12px 14px; font-size:13px; }
+.phase b { display:block; font-size:13px; margin-bottom:2px; }
+.phase.a b { color:#4f46e5; } .phase.b b { color:#0d9488; } .phase.c b { color:#b45309; }
+.phase span { color:#6b6660; }
+
+/* day cards */
+.day { background:#fff; border:1px solid #eee7df; border-radius:14px; padding:0; margin:16px 0; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+.day-head { padding:14px 18px; border-bottom:1px solid #f0ebe4; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+.day-head .d-title { font-size:16px; font-weight:700; }
+.day-head .d-date { font-size:12.5px; color:#6b6660; }
+.day-head .d-foundations { font-size:11px; font-weight:600; color:#0d9488; background:#e7f6f3; padding:2px 8px; border-radius:999px; }
+.block { padding:14px 18px; }
+.block + .block { border-top:1px dashed #efeae3; }
+.block-h { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#8a847c; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+.block-h .time { color:#4f46e5; }
+.tag-cert { background:#fff4e6; color:#b45309; font-size:10px; font-weight:700; padding:2px 7px; border-radius:999px; }
+ul.tasks { list-style:none; margin:0; padding:0; }
+ul.tasks li { display:flex; align-items:flex-start; gap:10px; padding:5px 0; font-size:14.5px; }
+ul.tasks li label { cursor:pointer; flex:1; }
+ul.tasks input[type=checkbox] { margin-top:3px; width:17px; height:17px; accent-color:#4f46e5; cursor:pointer; flex:none; }
+ul.tasks input:checked + label { color:#a39d95; text-decoration:line-through; }
+.out { background:#f7f5ff; border-left:3px solid #7c6cf6; }
+.out label { font-weight:600; }
+a { color:#4f46e5; text-decoration:none; }
+a:hover { text-decoration:underline; }
+.kbd { font-size:12px; color:#8a847c; }
+
+/* generic section */
+.section { background:#fff; border:1px solid #eee7df; border-radius:14px; padding:18px 20px; margin:16px 0; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+.section h2 { font-size:17px; margin:0 0 10px; }
+.section p { font-size:14px; color:#3d3a36; margin:6px 0; }
+.cert { display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-top:1px solid #f3efe9; font-size:14.5px; }
+.cert:first-of-type { border-top:none; }
+.cert input { margin-top:3px; width:17px; height:17px; accent-color:#b45309; flex:none; }
+.cert .free { font-size:11px; font-weight:700; color:#0d9488; background:#e7f6f3; padding:1px 7px; border-radius:999px; }
+.cert .paid { font-size:11px; font-weight:700; color:#b45309; background:#fff4e6; padding:1px 7px; border-radius:999px; }
+.note { font-size:13px; color:#6b6660; background:#f7f5f1; border-radius:10px; padding:10px 12px; margin-top:10px; }
+footer { text-align:center; color:#a39d95; font-size:12px; margin-top:28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>AI-PM Foundation Sprint</h1>
+    <p class="sub">Fri Jun 19 &rarr; Wed Jun 24, 2026 &middot; 11am&ndash;3pm daily &middot; then you build</p>
+    <p class="sub">AI fluency is the spine: learn how the tech works, and execute PM work <em>with</em> AI.</p>
+    <span class="pill">Goal: foundation done, building before PreCore (Jul 6)</span>
+  </header>
+
+  <div class="progress-card">
+    <div class="progress-top">
+      <span class="count"><span id="done">0</span> / <span id="total">0</span></span>
+      <span class="label" id="pct">0% complete</span>
+    </div>
+    <div class="bar"><div id="barfill"></div></div>
+    <button class="reset" id="resetBtn">Reset all checkboxes</button>
+  </div>
+
+  <div class="phases">
+    <div class="phase a"><b>Days 1&ndash;3 &middot; Foundations</b><span>Role, product sense, how LLMs work, metrics. Overview done by Sunday.</span></div>
+    <div class="phase b"><b>Days 4&ndash;6 &middot; Applied</b><span>Evals, PRDs, teardown, mock reps &mdash; executed with AI.</span></div>
+    <div class="phase c"><b>Jun 25+ &middot; Build</b><span>Turn your PRD into a real project before PreCore.</span></div>
+  </div>
+
+  <div id="days"></div>
+
+  <div class="section">
+    <h2>Certificate tracker</h2>
+    <div class="cert"><input type="checkbox" data-key="cert1"><div><b>AI Fluency: Framework &amp; Foundations</b> &mdash; Anthropic <span class="free">FREE</span><br><span class="kbd"><a href="https://www.anthropic.com/learn/claude-for-you" target="_blank" rel="noopener">anthropic.com/learn</a> &middot; ~1&ndash;2 hrs &middot; Day 1 PM</span></div></div>
+    <div class="cert"><input type="checkbox" data-key="cert2"><div><b>Anthropic Academy &mdash; 2nd course</b> (Claude for Work / Building with Claude) <span class="free">FREE</span><br><span class="kbd"><a href="https://anthropic.skilljar.com/" target="_blank" rel="noopener">anthropic.skilljar.com</a> &middot; ~1&ndash;4 hrs &middot; Day 4 PM</span></div></div>
+    <div class="cert"><input type="checkbox" data-key="cert3"><div><b>IBM AI Product Manager Professional Certificate</b> &mdash; optional <span class="paid">~$49/mo</span><br><span class="kbd"><a href="https://www.coursera.org/professional-certificates/ibm-ai-product-manager" target="_blank" rel="noopener">Coursera</a> &middot; 10 courses, ~3 months &middot; start free trial Day 4, finish after</span></div></div>
+    <div class="note"><b>Honest take:</b> the two free Anthropic certs are the real resume play for you &mdash; they signal AI fluency to exactly the kind of labs you're targeting, and they're verifiable. No sub-$100 PM cert is something hiring managers specifically demand; the genuinely respected ones (Reforge, Product School PMC) cost far more and still matter less than shipped product work. Treat IBM as optional structure, not a credential that moves the needle.</div>
+  </div>
+
+  <div class="section">
+    <h2>After the sprint &middot; the on-ramp (Jun 25 &rarr; Jul 6)</h2>
+    <p>You delegated the timing call: the pure-review phase is intentionally short because product management is learned by doing. By Wednesday you'll have the foundation, two certs, and a 1-page AI-product PRD.</p>
+    <p><b>Jun 25 onward:</b> turn that PRD into a real build (your Beli-for-Spotify idea is a strong candidate). Ship something small and real before PreCore (UGBA 196) starts <b>Mon Jul 6</b> &mdash; that build, not the certs, is what actually compounds.</p>
+  </div>
+
+  <div class="section">
+    <h2>Full resource library</h2>
+    <p><b>Role &amp; mindset:</b> <a href="https://www.lennysnewsletter.com/p/how-to-get-into-product-management" target="_blank" rel="noopener">Lenny &mdash; How to get into PM</a> &middot; <a href="https://www.aakashg.com/product-manager-requirements/" target="_blank" rel="noopener">Aakash Gupta &mdash; AI-era PM requirements</a> &middot; <a href="https://www.svpg.com/articles/" target="_blank" rel="noopener">SVPG / Marty Cagan articles</a> &middot; <a href="https://www.youtube.com/@tryexponent" target="_blank" rel="noopener">Exponent (YouTube)</a></p>
+    <p><b>Product sense &amp; discovery:</b> <a href="https://www.tryexponent.com/blog/product-sense-interview" target="_blank" rel="noopener">Exponent product sense guide</a> &middot; <a href="https://www.producttalk.org/opportunity-solution-trees/" target="_blank" rel="noopener">Teresa Torres &mdash; Opportunity Solution Tree</a> &middot; <a href="https://www.youtube.com/results?search_query=how+to+talk+to+users+eric+migicovsky+y+combinator" target="_blank" rel="noopener">YC &mdash; How to Talk to Users</a></p>
+    <p><b>AI / LLM fluency:</b> <a href="https://hellopm.co/free-ai-pm-course/" target="_blank" rel="noopener">HelloPM &mdash; free AI PM course</a> &middot; <a href="https://www.anthropic.com/learn" target="_blank" rel="noopener">Anthropic &mdash; learn hub</a> &middot; <a href="https://anthropic.skilljar.com/" target="_blank" rel="noopener">Anthropic Academy (free certs)</a> &middot; <a href="https://productschool.com/blog/artificial-intelligence/ai-learning-roadmap" target="_blank" rel="noopener">Product School &mdash; AI roadmap</a></p>
+    <p><b>Execution &amp; PRDs:</b> <a href="https://www.atlassian.com/software/confluence/templates/lennys-product-requirements" target="_blank" rel="noopener">Lenny's PRD template</a> &middot; <a href="https://productschool.com/blog/product-strategy/product-template-requirements-document-prd" target="_blank" rel="noopener">Product School PRD guide</a> &middot; <a href="https://www.atlassian.com/agile/product-management/requirements" target="_blank" rel="noopener">Atlassian PRD guide</a> &middot; <a href="https://www.reforge.com/artifacts" target="_blank" rel="noopener">Reforge free artifacts</a></p>
+    <p><b>Reps &amp; interviews:</b> <a href="https://www.youtube.com/playlist?list=PLrtCHHeadkHrIkSw0waA_S8p2G_lYxU_j" target="_blank" rel="noopener">Exponent mock interviews</a> &middot; <a href="https://www.pmdiego.com/" target="_blank" rel="noopener">Diego Granados &mdash; frameworks</a></p>
+  </div>
+
+  <footer>Your progress saves automatically in this browser. Tied to your Google Calendar blocks (Jun 19&ndash;24).</footer>
+</div>
+
+<script>
+const DAYS = [
+  { title: "Day 1 — The AI-era PM role", date: "Fri Jun 19", foundations: true, blocks: [
+    { h: "AM block", time: "11:00–13:00", items: [
+      { id:"d1a1", t:'Read: <a href="https://www.lennysnewsletter.com/p/how-to-get-into-product-management" target="_blank" rel="noopener">Lenny — How to get into PM</a>' },
+      { id:"d1a2", t:'Watch: <a href="https://www.youtube.com/watch?v=0ffLxnKkaJ8" target="_blank" rel="noopener">Exponent — intro to the PM craft</a>' },
+      { id:"d1a3", t:'Read: <a href="https://www.aakashg.com/product-manager-requirements/" target="_blank" rel="noopener">Aakash Gupta — how AI reshaped PM expectations</a>' },
+      { id:"d1a4", t:'Skim: <a href="https://www.svpg.com/articles/" target="_blank" rel="noopener">Marty Cagan / SVPG on the PM role</a>' },
+      { id:"d1a5", out:true, t:'Output: 5 bullets on "what a great AI PM does"' }
+    ]},
+    { h: "PM block", time: "13:00–15:00", cert:"Cert #1", items: [
+      { id:"d1b1", t:'Course: <a href="https://www.anthropic.com/learn/claude-for-you" target="_blank" rel="noopener">Anthropic — AI Fluency: Framework &amp; Foundations</a>' },
+      { id:"d1b2", out:true, t:'Output: finish course + download Certificate #1 (save PDF)' }
+    ]}
+  ]},
+  { title: "Day 2 — Product sense + discovery, with AI", date: "Sat Jun 20", foundations: true, blocks: [
+    { h: "AM block", time: "11:00–13:00", items: [
+      { id:"d2a1", t:'Read + watch: <a href="https://www.tryexponent.com/blog/product-sense-interview" target="_blank" rel="noopener">Exponent product sense guide</a>' },
+      { id:"d2a2", t:'Read: <a href="https://www.producttalk.org/opportunity-solution-trees/" target="_blank" rel="noopener">Teresa Torres — Opportunity Solution Tree</a>' },
+      { id:"d2a3", out:true, t:'Output: draw one opportunity-solution tree for a product you use' }
+    ]},
+    { h: "PM block", time: "13:00–15:00", items: [
+      { id:"d2b1", t:'Watch: <a href="https://www.youtube.com/results?search_query=how+to+talk+to+users+eric+migicovsky+y+combinator" target="_blank" rel="noopener">YC — How to Talk to Users</a>' },
+      { id:"d2b2", t:'Rep: pick a product → user + top problem + 1 improvement. Use Claude to generate 3 personas and pressure-test it.' },
+      { id:"d2b3", out:true, t:'Output: 1-page product-sense write-up (you + AI)' }
+    ]}
+  ]},
+  { title: "Day 3 — How LLMs work + metrics", date: "Sun Jun 21", foundations: true, blocks: [
+    { h: "AM block", time: "11:00–13:00", items: [
+      { id:"d3a1", t:'Course: <a href="https://hellopm.co/free-ai-pm-course/" target="_blank" rel="noopener">HelloPM — free AI PM course</a> (LLMs, RAG, prompting, evals)' },
+      { id:"d3a2", t:'Read: <a href="https://productschool.com/blog/artificial-intelligence/ai-learning-roadmap" target="_blank" rel="noopener">Product School — AI learning roadmap</a>' },
+      { id:"d3a3", out:true, t:'Output: define in your own words — token, context window, RAG, hallucination, eval' }
+    ]},
+    { h: "PM block", time: "13:00–15:00", items: [
+      { id:"d3b1", t:'Watch: <a href="https://www.youtube.com/results?search_query=north+star+metric+AARRR+pirate+metrics+product" target="_blank" rel="noopener">North Star + AARRR/pirate metrics + funnels</a>' },
+      { id:"d3b2", t:'Watch: <a href="https://www.youtube.com/results?search_query=RICE+prioritization+framework+product+management" target="_blank" rel="noopener">Prioritization frameworks (RICE, Kano)</a>' },
+      { id:"d3b3", t:'Read: AI eval metrics (hallucination rate, latency, task success) — in the HelloPM course' },
+      { id:"d3b4", out:true, t:'Output: pick a North Star + 3 supporting metrics for an AI product. Foundations phase done! 🎉' }
+    ]}
+  ]},
+  { title: "Day 4 — Evals + building + Cert #2", date: "Mon Jun 22", foundations: false, blocks: [
+    { h: "AM block", time: "11:00–13:00", items: [
+      { id:"d4a1", t:'<a href="https://hellopm.co/free-ai-pm-course/" target="_blank" rel="noopener">HelloPM</a> — evals + prompt engineering modules' },
+      { id:"d4a2", t:'<a href="https://www.anthropic.com/learn" target="_blank" rel="noopener">Anthropic</a> — prompt engineering + building with Claude' },
+      { id:"d4a3", out:true, t:'Output: write an eval rubric (5 criteria) for an AI feature' }
+    ]},
+    { h: "PM block", time: "13:00–15:00", cert:"Cert #2", items: [
+      { id:"d4b1", t:'Course: <a href="https://anthropic.skilljar.com/" target="_blank" rel="noopener">Anthropic Academy</a> — pick a 2nd course (Claude for Work / Building with Claude)' },
+      { id:"d4b2", out:true, t:'Output: complete + download Certificate #2' },
+      { id:"d4b3", t:'Optional: start <a href="https://www.coursera.org/professional-certificates/ibm-ai-product-manager" target="_blank" rel="noopener">IBM AI Product Manager cert</a> on a free trial' }
+    ]}
+  ]},
+  { title: "Day 5 — PRDs, written with AI", date: "Tue Jun 23", foundations: false, blocks: [
+    { h: "AM block", time: "11:00–13:00", items: [
+      { id:"d5a1", t:'<a href="https://www.atlassian.com/software/confluence/templates/lennys-product-requirements" target="_blank" rel="noopener">Lenny\'s PRD template</a>' },
+      { id:"d5a2", t:'<a href="https://productschool.com/blog/product-strategy/product-template-requirements-document-prd" target="_blank" rel="noopener">Product School PRD guide</a>' },
+      { id:"d5a3", t:'<a href="https://www.atlassian.com/agile/product-management/requirements" target="_blank" rel="noopener">Atlassian PRD guide</a>' },
+      { id:"d5a4", t:'Browse real work: <a href="https://www.reforge.com/artifacts" target="_blank" rel="noopener">Reforge free artifacts</a>' },
+      { id:"d5a5", out:true, t:'Output: a filled PRD outline (sections only)' }
+    ]},
+    { h: "PM block", time: "13:00–15:00", items: [
+      { id:"d5b1", t:'Choose an AI feature for a consumer app you like (tie to your Beli-for-Spotify idea)' },
+      { id:"d5b2", t:'Co-write with Claude: problem, user, success metrics (incl. AI evals), solution, risks' },
+      { id:"d5b3", out:true, t:'Output: 1-page AI-product PRD draft' }
+    ]}
+  ]},
+  { title: "Day 6 — Teardown + mocks + wrap", date: "Wed Jun 24", foundations: false, blocks: [
+    { h: "AM block", time: "11:00–13:00", items: [
+      { id:"d6a1", t:'Teardown an AI product (ChatGPT, Perplexity, or Spotify AI DJ): goal, user, what you\'d change &amp; why, metrics' },
+      { id:"d6a2", t:'Finish your 1-page AI PRD from Day 5' },
+      { id:"d6a3", out:true, t:'Output: teardown doc + finished PRD' }
+    ]},
+    { h: "PM block", time: "13:00–15:00", items: [
+      { id:"d6b1", t:'<a href="https://www.youtube.com/playlist?list=PLrtCHHeadkHrIkSw0waA_S8p2G_lYxU_j" target="_blank" rel="noopener">Exponent mock interviews</a> — do 2 out loud, include AI PM questions' },
+      { id:"d6b2", t:'<a href="https://www.pmdiego.com/" target="_blank" rel="noopener">Diego Granados</a> — frameworks' },
+      { id:"d6b3", t:'Wrap: save both certs, add resume bullets, write your build plan for Jun 25+' },
+      { id:"d6b4", out:true, t:'Output: 2 certs saved + a build plan for your project' }
+    ]}
+  ]}
+];
+
+const STORE = "aipm_sprint_v1";
+function load(){ try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e){ return {}; } }
+function save(s){ localStorage.setItem(STORE, JSON.stringify(s)); }
+let state = load();
+
+const daysEl = document.getElementById("days");
+DAYS.forEach(day => {
+  const card = document.createElement("div");
+  card.className = "day";
+  let html = '<div class="day-head"><div><span class="d-title">'+day.title+'</span></div>'
+    + '<div>' + (day.foundations ? '<span class="d-foundations">Foundations</span> ' : '') + '<span class="d-date">'+day.date+'</span></div></div>';
+  day.blocks.forEach(b => {
+    html += '<div class="block"><div class="block-h"><span class="time">'+b.time+'</span> '+b.h
+      + (b.cert ? ' <span class="tag-cert">'+b.cert+'</span>' : '') + '</div><ul class="tasks">';
+    b.items.forEach(it => {
+      html += '<li class="'+(it.out?'out':'')+'"><input type="checkbox" class="task" id="'+it.id+'" data-key="'+it.id+'">'
+        + '<label for="'+it.id+'">'+it.t+'</label></li>';
+    });
+    html += '</ul></div>';
+  });
+  card.innerHTML = html;
+  daysEl.appendChild(card);
+});
+
+const allBoxes = Array.from(document.querySelectorAll('input[type=checkbox][data-key]'));
+const taskBoxes = Array.from(document.querySelectorAll('input.task'));
+
+function refresh(){
+  const done = taskBoxes.filter(b => b.checked).length;
+  const total = taskBoxes.length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById("done").textContent = done;
+  document.getElementById("total").textContent = total;
+  document.getElementById("pct").textContent = pct + "% complete";
+  document.getElementById("barfill").style.width = pct + "%";
+}
+
+allBoxes.forEach(b => {
+  const k = b.getAttribute("data-key");
+  if (state[k]) b.checked = true;
+  b.addEventListener("change", () => {
+    state[k] = b.checked;
+    save(state);
+    refresh();
+  });
+});
+refresh();
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm("Clear all progress?")) return;
+  state = {};
+  save(state);
+  allBoxes.forEach(b => b.checked = false);
+  refresh();
+});
+</script>
+</body>
+</html>
